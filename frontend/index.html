@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oro uosto vidinė sistema</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="login" class="login hidden">
+    <form id="login-form" class="card">
+      <h1>✈ Oro uosto sistema</h1>
+      <label>Naudotojas <input name="username" value="admin" required></label>
+      <label>Slaptažodis <input name="password" type="password" value="admin123" required></label>
+      <button type="submit">Prisijungti</button>
+      <p class="muted small">Demo: admin/admin123, dispecer/dispecer123, personalas/personalas123,
+        prekyba/prekyba123, analitikas/analitikas123</p>
+      <p id="login-error" class="error"></p>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <header>
+      <strong>✈ Oro uosto sistema</strong>
+      <nav id="nav">
+        <a data-view="dashboard">Suvestinė</a>
+        <a data-view="board">Švieslentė</a>
+        <a data-view="flights">Reisai</a>
+        <a data-view="employees">Darbuotojai</a>
+        <a data-view="shifts">Pamainos</a>
+        <a data-view="shops">Parduotuvės</a>
+        <a data-view="reports">Ataskaitos</a>
+      </nav>
+      <span id="whoami" class="muted"></span>
+      <button id="logout" class="secondary">Atsijungti</button>
+    </header>
+    <main id="view"></main>
+  </div>
+
+  <div id="modal" class="modal hidden"><div class="card modal-body" id="modal-body"></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

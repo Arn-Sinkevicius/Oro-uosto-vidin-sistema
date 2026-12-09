@@ -1,0 +1,60 @@
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --text: #191919; --muted: #666666; --border: #dde2ea;
+  --accent: #257de0; --series-1: #257de0;
+  --good: #0a7f2e; --warn: #a86b00; --bad: #c0392b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.error { color: var(--bad); }
+header { display: flex; align-items: center; gap: 20px; padding: 10px 20px; background: #0f2540; color: #fff; position: sticky; top: 0; z-index: 5; }
+header .muted { color: #b8c4d4; margin-left: auto; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a { padding: 6px 10px; border-radius: 6px; cursor: pointer; color: #dbe5f2; }
+nav a.active, nav a:hover { background: rgba(255,255,255,.14); color: #fff; }
+main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 12px; } h2 { font-size: 18px; margin: 0 0 12px; } h3 { font-size: 15px; margin: 16px 0 8px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.tile .v { font-size: 26px; font-weight: 650; } .tile .l { color: var(--muted); font-size: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; } tr.click:hover td { background: #f0f5fc; }
+input, select, button { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+button.small { padding: 3px 8px; font-size: 12px; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #eef1f5; color: #333; }
+.st-delayed, .st-gate_closed { background: #fff3d6; color: var(--warn); }
+.st-cancelled { background: #fde4e1; color: var(--bad); }
+.st-boarding, .st-approaching { background: #e1eefc; color: #1a5fb0; }
+.st-departed, .st-landed, .st-completed { background: #e0f3e6; color: var(--good); }
+.st-in_progress { background: #e1eefc; color: #1a5fb0; }
+.login { min-height: 100vh; display: grid; place-items: center; background: #0f2540; }
+.login form { width: 380px; display: grid; gap: 12px; }
+.board { background: #0b1622; color: #ffd24a; border-radius: 10px; padding: 16px; font-family: "Consolas", monospace; }
+.board table td, .board table th { border-color: #1f3245; color: #ffd24a; }
+.board th { color: #8aa3bd; }
+.board .badge { background: #1f3245; color: #fff; }
+.modal { position: fixed; inset: 0; background: rgba(10,20,35,.5); display: grid; place-items: center; z-index: 10; }
+.modal-body { width: min(900px, 95vw); max-height: 90vh; overflow: auto; }
+.toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 16px; border-radius: 8px; background: #192b40; color: #fff; z-index: 20; max-width: 460px; }
+.toast.err { background: var(--bad); }
+/* juostinė diagrama ataskaitose: viena serija, viena spalva */
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 180px; padding: 8px 0 0; border-bottom: 1px solid var(--border); }
+.bars .bar { flex: 1; background: var(--series-1); border-radius: 4px 4px 0 0; min-height: 1px; position: relative; }
+.bars .bar:hover { opacity: .8; }
+.bar-labels { display: flex; gap: 2px; font-size: 10px; color: var(--muted); }
+.bar-labels span { flex: 1; text-align: center; overflow: hidden; white-space: nowrap; }
+.hbar { height: 10px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 1px; }
+.tip { position: fixed; pointer-events: none; background: #192b40; color: #fff; padding: 6px 9px; border-radius: 6px; font-size: 12px; z-index: 30; }
+.pill { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #eef1f5; margin-left: 6px; color: var(--muted); }
