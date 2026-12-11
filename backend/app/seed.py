@@ -51,14 +51,25 @@ MALE_FIRST = ["Jonas", "Tomas", "Mantas", "Lukas", "Paulius", "Darius", "Andrius
               "Matas", "Domantas", "Giedrius", "Vytautas", "Justas", "Marius", "Arnas", "Ignas", "Edvinas", "Saulius"]
 FEMALE_FIRST = ["Rūta", "Eglė", "Ieva", "Gabija", "Austėja", "Monika", "Greta", "Lina", "Indrė", "Kotryna",
                 "Agnė", "Laura", "Simona", "Vaida", "Ugnė", "Milda", "Justina", "Aistė", "Emilija", "Dovilė"]
-LAST = [("Kazlauskas", "Kazlauskienė"), ("Jankauskas", "Jankauskienė"), ("Petrauskas", "Petrauskienė"),
-        ("Stankevičius", "Stankevičienė"), ("Vasiliauskas", "Vasiliauskienė"), ("Žukauskas", "Žukauskienė"),
-        ("Butkus", "Butkienė"), ("Paulauskas", "Paulauskienė"), ("Urbonas", "Urbonienė"),
-        ("Kavaliauskas", "Kavaliauskienė"), ("Navickas", "Navickienė"), ("Ramanauskas", "Ramanauskienė"),
-        ("Savickas", "Savickienė"), ("Rimkus", "Rimkienė"), ("Baranauskas", "Baranauskienė"),
-        ("Sakalauskas", "Sakalauskienė"), ("Žilinskas", "Žilinskienė"), ("Mockus", "Mockienė"),
-        ("Lukoševičius", "Lukoševičienė"), ("Vaitkus", "Vaitkienė")]
-
+LAST = ["Kazlauskas", "Jankauskas", "Petrauskas", "Stankevičius", "Vasiliauskas", "Žukauskas", "Butkus",
+        "Paulauskas", "Urbonas", "Kavaliauskas", "Navickas", "Ramanauskas", "Savickas", "Rimkus", "Baranauskas",
+        "Sakalauskas", "Žilinskas", "Mockus", "Lukoševičius", "Vaitkus", "Kairys", "Adomaitis", "Balčiūnas",
+        "Bagdonas", "Dambrauskas", "Daukša", "Gudaitis", "Jonaitis", "Kateiva", "Kučinskas", "Lukauskas",
+        "Malinauskas", "Marcinkevičius", "Mikalauskas", "Morkūnas", "Norkus", "Pocius", "Rutkauskas", "Šimkus",
+        "Tamošiūnas", "Venckus", "Vitkus", "Zabiela", "Žemaitis", "Ambrazevičius", "Andriuškevičius",
+        "Aleksandravičius", "Bernotas", "Bielskis", "Budrys", "Čepulis", "Dirgėla", "Eidukas", "Gailius", "Grigas",
+        "Jakštas", "Jurgaitis", "Kalvaitis", "Kasparavičius", "Kriaučiūnas", "Kuzminskas", "Laurinavičius",
+        "Levickas", "Matulevičius", "Milius", "Narbutas", "Pakalnis", "Pranckevičius", "Radzevičius", "Ražanskas",
+        "Sabaliauskas", "Mickus", "Skirmantas", "Stasiulis", "Šidlauskas", "Šukys", "Tamulis", "Urbonavičius",
+        "Valančius", "Vaitkevičius", "Vilkas", "Zaleckas", "Žvirblis", "Abromavičius", "Banys", "Barkauskas",
+        "Bružas", "Černiauskas", "Daugėla", "Gintalas", "Grybauskas", "Jasaitis", "Juknevičius", "Kanapickas",
+        "Karpavičius", "Klimas", "Kudirka", "Lapinskas", "Mačiulis", "Masiulis", "Misevičius", "Noreika", "Orlovas",
+        "Petkus", "Puodžiukas", "Ruzgas", "Sadauskas", "Simonaitis", "Steponavičius", "Šalkauskas", "Taraškevičius",
+        "Tumas", "Valaitis", "Vyšniauskas", "Zdanavičius", "Žiemys", "Augustinas", "Baltrušaitis", "Bartkus",
+        "Butkevičius", "Danilevičius", "Gedvilas", "Gylys", "Jasiūnas", "Juodis", "Kalinauskas", "Krasauskas",
+        "Lazauskas", "Mažeika", "Motiejūnas", "Pilkauskas", "Rakauskas", "Rimkevičius", "Sereika", "Strazdas",
+        "Šatas", "Tamkus", "Ulevičius", "Variakojis", "Zubrus", "Žalys", "Antanaitis", "Bučinskas", "Daunoras",
+        "Galinis", "Ivanauskas", "Jurkus", "Kirkilas", "Lenkauskas"]
 SHOPS = [
     ("Baltic Duty Free", "duty_free", "T1", "Už saugumo patikros, centrinė zona"),
     ("Amber Gallery", "souvenirs", "T1", "Prie vartų A3"),
@@ -99,11 +110,27 @@ def ascii(s: str) -> str:
     return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
 
 
+def female_form(last: str) -> str:
+    """Kazlauskas -> Kazlauskienė, Stankevičius -> Stankevičienė, Kudirka -> Kudirkienė."""
+    for end in ("ius", "as", "us", "is", "ys", "a"):
+        if last.endswith(end):
+            return last[:-len(end)] + "ienė"
+    return last
+
+
+surname_uses: dict[str, int] = {}
+MAX_PER_SURNAME = 2
+
+
 def rand_person():
     female = random.random() < 0.5
     first = random.choice(FEMALE_FIRST if female else MALE_FIRST)
-    last = random.choice(LAST)[1 if female else 0]
-    return first, last
+    free = [s for s in LAST if surname_uses.get(s, 0) < MAX_PER_SURNAME]
+    if not free:
+        raise RuntimeError("Per mažai pavardžių: papildykite LAST sąrašą")
+    last = random.choice(free)
+    surname_uses[last] = surname_uses.get(last, 0) + 1
+    return first, female_form(last) if female else last
 
 
 def dt(d: date, hh=0, mm=0) -> datetime:
