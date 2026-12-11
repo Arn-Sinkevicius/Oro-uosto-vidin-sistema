@@ -178,7 +178,7 @@ async function flightModal(id, onChange) {
       <button class="secondary" style="margin-left:auto" onclick="closeModal()">Uždaryti</button></div>
     <p>${f.direction === 'departure' ? 'Išvykimas į' : 'Atvykimas iš'} <b>${esc(f.other_city)} (${esc(f.other_airport)})</b>,
       planuota ${fmtDT(f.scheduled_time)}${f.estimated_time ? ', numatoma ' + fmtDT(f.estimated_time) : ''}${f.actual_time ? ', faktiškai ' + fmtDT(f.actual_time) : ''}.
-      Keleivių: ${f.passengers_expected}.</p>
+      Keleivių: ${f.passengers_expected}. Vartai: <b>${esc(f.gate_code || 'nepriskirti')}</b> · Orlaivis: <b>${esc(f.aircraft_registration || 'nepriskirtas')}</b>.</p>
     <h3>Būsena</h3>
     <div class="form">
       <label>Nauja būsena <select id="m-status">${statuses.map(s => `<option value="${s}" ${s === f.status ? 'selected' : ''}>${STATUS_LT[s]}</option>`).join('')}</select></label>
@@ -273,10 +273,11 @@ async function employeeModal(id) {
       <label>Galioja iki <input type="date" id="c-exp" value="${new Date(Date.now() + 730 * 864e5).toISOString().slice(0, 10)}"></label>
       <button id="c-add">Pridėti / atnaujinti</button>
     </div>
+    ${e.department === 'flight_crew' ? `
     <h3>Artimiausi reisai</h3>
-    <table>${e.upcoming_flights.map(f => `<tr><td>${fmtDT(f.scheduled_time)}</td><td>${esc(f.flight_number)}</td><td>${esc(f.other_city)}</td><td>${esc(ROLE_LT[f.crew?.[0]?.role] || '')}</td><td>${badge(f.status)}</td></tr>`).join('') || '<tr><td class="muted">Nėra</td></tr>'}</table>
-    <h3>Paskutinės pamainos</h3>
-    <table>${e.shifts.map(s => `<tr><td>${fmtDT(s.start)} – ${fmtTime(s.end)}</td><td>${esc(s.location)}</td><td>${badge(s.status)}</td><td class="num">${s.hours ? s.hours + ' val.' : ''}</td></tr>`).join('') || '<tr><td class="muted">Nėra</td></tr>'}</table>`);
+    <table>${e.upcoming_flights.map(f => `<tr><td>${fmtDT(f.scheduled_time)}</td><td>${esc(f.flight_number)}</td><td>${esc(f.other_city)}</td><td>${esc(ROLE_LT[f.crew?.[0]?.role] || '')}</td><td>${badge(f.status)}</td></tr>`).join('') || '<tr><td class="muted">Artimiausių reisų nėra</td></tr>'}</table>` : `
+    <h3>Pamainos</h3>
+    <table>${e.shifts.map(s => `<tr><td>${fmtDT(s.start)} – ${fmtTime(s.end)}</td><td>${esc(s.location)}</td><td>${badge(s.status)}</td><td class="num">${s.hours ? s.hours + ' val.' : ''}</td></tr>`).join('') || '<tr><td class="muted">Pamainų nėra</td></tr>'}</table>`}`);
   $('#c-add').onclick = () => act(() => api(`/employees/${id}/certifications`, { method: 'POST', body: {
     type: $('#c-type').value, number: $('#c-num').value, issued_at: today(), expires_at: $('#c-exp').value } }), 'Sertifikatas išsaugotas').then(() => employeeModal(id));
 }
@@ -434,6 +435,31 @@ function attachTips() {
     el.onmouseleave = () => tip.classList.add('hidden');
   });
 }
+
+
+// ---------- Mygtukai pagal rolę (tik patogumui: tikrą teisių patikrą daro serveris) ----------
+const EDIT_RIGHTS = {
+  '#m-status-btn': ['dispatcher'], '#m-gate-btn': ['dispatcher'], '#m-crew-btn': ['dispatcher'],
+  '[data-rm]': ['dispatcher'],
+  '#e-new': ['hr'], '#c-add': ['hr'],
+  '#sale-btn': ['retail'], '[data-pid]': ['retail'],
+};
+const can = roles => !!me && (me.role === 'admin' || roles.includes(me.role));
+
+function applyRoles() {
+  for (const [sel, roles] of Object.entries(EDIT_RIGHTS)) {
+    if (can(roles)) continue;
+    document.querySelectorAll(sel).forEach(el => {
+      const box = el.closest('.form') || el;          // slepiame visą formą, ne tik mygtuką
+      box.classList.add('hidden');
+      const h = box.previousElementSibling;           // ir jos antraštę, jei ji tiesiai virš formos
+      if (box !== el && h?.tagName === 'H3') h.classList.add('hidden');
+    });
+  }
+}
+// kiekvieną kartą, kai puslapyje atsiranda naujo turinio (langas, sąrašas), pritaikome teises
+new MutationObserver(applyRoles).observe(document.body, { childList: true, subtree: true });
+
 
 window.closeModal = closeModal;
 if (token && me) showApp(); else $('#login').classList.remove('hidden');
