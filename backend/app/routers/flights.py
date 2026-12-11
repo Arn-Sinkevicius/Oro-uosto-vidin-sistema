@@ -392,9 +392,14 @@ async def board(response: Response, direction: str = "departure", terminal: str 
 
     async def produce():
         t = now()
-        q: dict = {"direction": direction,
-                   "scheduled_time": {"$gte": t - timedelta(hours=2), "$lte": t + timedelta(hours=12)},
-                   "$or": [{"actual_time": None}, {"actual_time": {"$gte": t - timedelta(minutes=30)}}]}
+        lo, hi = t - timedelta(hours=2), t + timedelta(hours=12)
+        q: dict = {"direction": direction, "$and": [
+            # vėluojančius reisus rodome pagal naują (numatomą) laiką, kitus - pagal planuotą
+            {"$or": [{"estimated_time": {"$gte": lo, "$lte": hi}},
+                     {"estimated_time": None, "scheduled_time": {"$gte": lo, "$lte": hi}}]},
+            # baigti reisai rodomi dar 30 min.
+            {"$or": [{"actual_time": None}, {"actual_time": {"$gte": t - timedelta(minutes=30)}}]},
+        ]}
         if terminal:
             q["terminal_code"] = terminal
         rows = await db.flights.find(q, {
