@@ -49,7 +49,18 @@ Demo naudotojai: `admin/admin123`, `dispecer/dispecer123`, `personalas/personala
 - **FR7.** Įgulos priskyrimas reisui: reikia galiojančio sertifikato rolei, darbuotojas negali dirbti dviejuose reisuose vienu metu.
 - **FR8.** Parduotuvės, prekės ir pardavimai su atominiu likučių mažinimu.
 - **FR9.** Vieša švieslentė (cache Redis, išvaloma pasikeitus reisui).
-- **FR10.** Paieška: reisai, darbuotojai, parduotuvės, prekės (MongoDB tekstinis indeksas).
+- **FR10.** Paieška: prekės (MongoDB tekstinis indeksas); reisai, darbuotojai ir parduotuvės (MongoDB regex paieška).
 - **FR11.** Analitika (ClickHouse): reisai per laikotarpį, vėlavimai pagal aviakompaniją / kryptį / valandą, vartų apkrova, keleivių srautas ir laukimo laikas per saugumo patikrą, pardavimai ir perkamiausios prekės, darbuotojų išdirbtos valandos.
+
+## Testavimas
+
+Kai sistema veikia, visus funkcinius reikalavimus (FR1–FR11, 70 patikrinimų) per API patikrina:
+
+```bash
+python scripts/test_fr.py
+```
+
+Testas sukuria bandomųjų duomenų (aviakompanija ZZ, terminalas TZ, darbuotojas „Testas Testauskas“);
+jie išsivalo sugeneravus duomenis iš naujo (`docker compose exec api python -m app.seed`).
 
 API aprašas: [docs/API.md](docs/API.md), duomenų modelis: [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
