@@ -68,7 +68,7 @@ check("FR1", "blogas slaptažodis atmetamas", login("admin", "blogas")[0] == 401
 check("FR1", "sesija laikoma Redis (session:<token>, TTL)", int(redis("TTL", f"session:{tok['analyst']}")) > 0)
 check("FR1", "analitikas negali kurti aviakompanijos (403)",
       call("POST", "/airlines", {"code": "QQ", "name": "x", "country": "LT"}, tok["analyst"])[0] == 403)
-check("FR1", "prekyba negali keisti reisų (403)", call("POST", "/schedules", {}, tok["retail"])[0] in (403, 422))
+check("FR1", "prekyba negali keisti reisų (403)", call("POST", "/schedules", {}, tok["retail"])[0] == 403)
 s, b = login("analitikas", "analitikas123")
 call("POST", "/auth/logout", token=b["token"])
 check("FR1", "po atsijungimo sesija nebegalioja (401)", call("GET", "/auth/me", token=b["token"])[0] == 401)
@@ -200,12 +200,12 @@ s, b = call("POST", f"/shifts/{sh['id']}/check-out", None, H)
 check("FR6", "atsižymėjimas išeinant", s == 200, (s, b))
 
 # ---------- FR7 ----------
+s, b = call("POST", f"/flights/{f2['id']}/crew", {"employee_id": e["id"], "role": "captain"}, D)
+check("FR7", "be ATPL sertifikato kapitonu būti negali (409)", s == 409, (s, b))
 s, b = call("POST", f"/flights/{f1['id']}/crew", {"employee_id": e["id"], "role": "cabin_crew"}, D)
 check("FR7", "įgulos narys su sertifikatu priskiriamas", s in (200, 201), (s, b))
 s, b = call("POST", f"/flights/{f2['id']}/crew", {"employee_id": e["id"], "role": "cabin_crew"}, D)
 check("FR7", "tas pats žmogus dviem reisams vienu metu (409)", s == 409, (s, b))
-s, b = call("POST", f"/flights/{f2['id']}/crew", {"employee_id": e["id"], "role": "captain"}, D)
-check("FR7", "be ATPL sertifikato kapitonu būti negali (409)", s == 409, (s, b))
 
 # ---------- FR8 ----------
 s, shop = call("POST", "/shops", {"name": f"Testo kioskas {stamp}", "category": "cafe", "terminal_code": "T1"}, R)
